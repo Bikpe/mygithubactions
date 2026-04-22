@@ -1,0 +1,38 @@
+version: 0.2
+
+env:
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.8
+    commands:
+      - wget --no-verbose ${TERRAFORM_URL}
+      - unzip -q ${basename ${TERRAFORM_URL}} -d /usr/bin
+  build:
+    - export env=${ENVIRONMENT}
+    - make -f ${CODEBUILD_SRC_DIR}/iac/Makefile init
+    - |
+      if [ "${PLAN_DESTROY}" = "TRUE" ]; then
+        make -f ${CODEBUILD_SRC_DIR}/iac/Makefile plan-destroy
+      fi
+    - |
+      if [ "${DESTROY}" = "TRUE" ]; then
+        make -f ${CODEBUILD_SRC_DIR}/iac/Makefile destroy
+      fi
+    - |
+      if [ "${PLAN}" = "TRUE" ]; then
+        make -f ${CODEBUILD_SRC_DIR}/iac/Makefile plan
+      fi
+    - |
+      if [ "${APPLY}" = "TRUE" ]; then
+        make -f ${CODEBUILD_SRC_DIR}/iac/Makefile apply
+      fi
+    - |
+      if [ "${UNLOCK}" = "TRUE" ]; then
+        make -f ${CODEBUILD_SRC_DIR}/iac/Makefile unlock
+      fi
+    - |
+      if [ "${REMOVE}" = "TRUE" ]; then
+        make -f ${CODEBUILD_SRC_DIR}/iac/Makefile rm
+      fi
